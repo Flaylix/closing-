@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closing+ — L'IA qui vous souffle les bons mots en direct</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blanc:#ffffff;
+  --fond:#f5f5f3;
+  --noir:#0a0a0a;
+  --gris:#777;
+  --gris-clair:#e0e0de;
+  --vert:#16a34a;
+  --vert-light:#dcfce7;
+  --border:rgba(0,0,0,.08);
+}
+html{scroll-behavior:smooth}
+body{background:var(--blanc);color:var(--noir);font-family:'Inter',sans-serif;font-weight:300;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;
+  padding:0 32px;height:60px;
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  color:var(--noir);text-decoration:none;margin-right:40px;
+}
+.nav-logo-dot{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--noir);
+  display:flex;align-items:center;justify-content:center;
+}
+.nav-logo-inner{width:10px;height:10px;border-radius:50%;background:var(--blanc)}
+.nav-links{display:flex;gap:4px;list-style:none;flex:1}
+.nav-links a{
+  font-size:13px;color:var(--gris);text-decoration:none;
+  padding:6px 14px;border-radius:6px;transition:color .2s,background .2s;
+}
+.nav-links a:hover{color:var(--noir);background:var(--fond)}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.nav-btn-ghost{
+  font-size:13px;color:var(--noir);text-decoration:none;
+  padding:7px 16px;border:1px solid var(--border);border-radius:8px;
+  background:var(--blanc);transition:background .2s;
+}
+.nav-btn-ghost:hover{background:var(--fond)}
+.nav-btn-primary{
+  font-size:13px;color:var(--blanc);text-decoration:none;
+  padding:7px 18px;border-radius:8px;background:var(--noir);
+  font-weight:500;display:flex;align-items:center;gap:6px;transition:opacity .2s;
+}
+.nav-btn-primary:hover{opacity:.8}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  padding:120px 32px 160px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(255,255,255,0) 0%,rgba(255,255,255,.8) 70%);
+  pointer-events:none;
+}
+
+/* Badges flottants */
+.badge-float{
+  position:absolute;
+  display:flex;align-items:center;gap:10px;
+  background:var(--blanc);border:1px solid var(--border);
+  border-radius:12px;padding:10px 16px;
+  box-shadow:0 4px 20px rgba(0,0,0,.06);
+  z-index:2;animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.b1{top:22%;left:6%;animation-delay:0s}
+.b2{top:20%;right:6%;animation-delay:1.5s}
+.b3{bottom:28%;left:5%;animation-delay:3s}
+.b4{bottom:26%;right:6%;animation-delay:4.5s}
+.badge-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--fond);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.badge-icon.dark{background:var(--noir);color:var(--blanc)}
+.badge-name{font-size:13px;font-weight:500;color:var(--noir)}
+.badge-status{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gris)}
+.badge-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--vert);
+  flex-shrink:0;box-shadow:0 0 0 3px var(--vert-light);
+}
+
+/* Pill */
+.hero-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blanc);border:1px solid var(--border);
+  border-radius:100px;padding:6px 16px;
+  font-size:13px;color:var(--noir);
+  margin-bottom:40px;z-index:2;position:relative;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.pill-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--vert);
+  box-shadow:0 0 0 2px var(--vert-light);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(52px,8vw,110px);
+  font-weight:800;line-height:.92;
+  letter-spacing:-4px;
+  margin-bottom:28px;
+  position:relative;z-index:2;
+  max-width:1000px;
+}
+.hero h1 .dim{color:rgba(10,10,10,.2)}
+
+.hero-sub{
+  font-size:16px;color:var(--gris);line-height:1.75;
+  max-width:520px;margin:0 auto 48px;
+  position:relative;z-index:2;
+}
+.hero-ctas{
+  display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+  position:relative;z-index:2;
+}
+.cta-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--noir);color:var(--blanc);
+  padding:14px 28px;border-radius:100px;
+  font-size:14px;font-weight:500;text-decoration:none;transition:opacity .2s;
+}
+.cta-primary:hover{opacity:.8}
+.cta-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blanc);color:var(--noir);
+  padding:14px 28px;border-radius:100px;
+  border:1px solid var(--border);
+  font-size:14px;text-decoration:none;transition:background .2s;
+}
+.cta-secondary:hover{background:var(--fond)}
+.hero-counter{
+  position:absolute;bottom:80px;left:40px;z-index:2;
+  display:flex;align-items:center;gap:12px;
+}
+.counter-num{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--noir)}
+.counter-sep{width:40px;height:1px;background:var(--gris-clair)}
+.counter-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gris)}
+
+/* ── DEMO LIVE ── */
+.demo-section{
+  padding:80px 32px;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:var(--fond);
+}
+.demo-inner{max-width:1000px;margin:0 auto}
+.demo-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gris);text-align:center;margin-bottom:32px}
+
+.demo-wrapper{
+  background:var(--blanc);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.06);
+}
+.demo-header{
+  padding:14px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;background:var(--blanc);
+}
+.demo-live-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--vert);
+  box-shadow:0 0 0 3px var(--vert-light);animation:pulse 2s infinite;
+}
+.demo-title-bar{font-size:12px;font-weight:500;color:var(--noir)}
+.demo-status{margin-left:auto;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--vert)}
+
+.demo-body{display:grid;grid-template-columns:1fr 1fr;min-height:320px}
+.demo-left{padding:28px;border-right:1px solid var(--border)}
+.demo-right{padding:28px}
+.demo-col-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gris);margin-bottom:20px}
+
+.tr-line{display:flex;gap:10px;margin-bottom:14px}
+.tr-tag{
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 8px;border-radius:4px;flex-shrink:0;height:fit-content;margin-top:2px;
+}
+.tr-tag.p{background:var(--fond);color:var(--gris);border:1px solid var(--border)}
+.tr-tag.v{background:var(--vert-light);color:var(--vert);border:1px solid rgba(22,163,74,.2)}
+.tr-text{font-size:13px;color:rgba(10,10,10,.7);line-height:1.6}
+
+.sg-card{
+  border-radius:10px;padding:16px;margin-bottom:10px;
+  border:1px solid var(--border);
+}
+.sg-card.red{background:#fff5f5;border-color:rgba(220,38,38,.2)}
+.sg-card.green{background:var(--vert-light);border-color:rgba(22,163,74,.2)}
+.sg-card.neutral{background:var(--fond)}
+.sg-tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-weight:500}
+.sg-tag.r{color:#dc2626}
+.sg-tag.g{color:var(--vert)}
+.sg-tag.n{color:var(--gris)}
+.sg-detected{font-size:11px;color:var(--gris);margin-bottom:6px;font-style:italic}
+.sg-text{font-size:13px;color:var(--noir);line-height:1.6;font-weight:400}
+
+/* ── STATS ── */
+.stats-section{
+  padding:60px 32px;
+  border-bottom:1px solid var(--border);
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  max-width:1000px;margin:0 auto;
+}
+.stat-item{
+  text-align:center;padding:40px 20px;
+  border-right:1px solid var(--border);
+}
+.stat-item:last-child{border-right:none}
+.stat-num{
+  font-family:'Syne',sans-serif;font-size:52px;font-weight:800;
+  letter-spacing:-2px;color:var(--noir);line-height:1;margin-bottom:8px;
+}
+.stat-num em{color:var(--vert);font-style:normal}
+.stat-label{font-size:13px;color:var(--gris);line-height:1.5}
+
+/* ── HOW ── */
+.how-section{padding:120px 32px;max-width:1100px;margin:0 auto}
+.section-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gris);margin-bottom:16px}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(36px,4vw,56px);font-weight:800;
+  letter-spacing:-2px;line-height:1.0;margin-bottom:64px;
+}
+.section-title .dim{color:rgba(10,10,10,.2)}
+
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.step{background:var(--blanc);padding:40px 32px;transition:background .3s}
+.step:hover{background:var(--fond)}
+.step-num{
+  font-family:'Syne',sans-serif;font-size:64px;font-weight:800;
+  color:rgba(10,10,10,.05);letter-spacing:-3px;line-height:1;margin-bottom:24px;
+}
+.step-title{font-size:18px;font-weight:600;margin-bottom:10px;letter-spacing:-0.5px}
+.step-desc{font-size:14px;color:var(--gris);line-height:1.8}
+.step-badge{
+  display:inline-block;margin-top:20px;
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--vert);border:1px solid rgba(22,163,74,.3);padding:3px 10px;border-radius:4px;
+}
+
+/* ── FEATURES ── */
+.features-section{
+  padding:120px 32px;
+  background:var(--fond);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.features-inner{max-width:1100px;margin:0 auto}
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:56px}
+.feature{
+  background:var(--blanc);padding:40px 36px;transition:background .3s;
+}
+.feature:hover{background:#fafaf8}
+.feature-icon{font-size:26px;margin-bottom:20px}
+.feature-title{font-size:17px;font-weight:600;margin-bottom:10px;letter-spacing:-0.3px}
+.feature-text{font-size:14px;color:var(--gris);line-height:1.8}
+
+/* ── SECTEURS ── */
+.secteurs-section{padding:120px 32px;max-width:1100px;margin:0 auto}
+.secteurs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.secteur{
+  border:1px solid var(--border);border-radius:12px;
+  padding:32px;cursor:pointer;transition:all .3s;background:var(--blanc);
+}
+.secteur:hover,.secteur.active{border-color:var(--noir);background:var(--fond)}
+.secteur-icon{font-size:26px;margin-bottom:16px}
+.secteur-title{font-size:16px;font-weight:600;margin-bottom:8px;letter-spacing:-0.3px}
+.secteur-desc{font-size:13px;color:var(--gris);line-height:1.7}
+.secteur-tag{
+  display:inline-block;margin-top:14px;
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--vert);
+}
+
+/* ── PRICING ── */
+.pricing-section{
+  padding:120px 32px;
+  border-top:1px solid var(--border);
+}
+.pricing-inner{max-width:860px;margin:0 auto;text-align:center}
+.pricing-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:16px;margin-top:56px;text-align:left;
+}
+.pricing-card{
+  background:var(--blanc);border:1px solid var(--border);
+  border-radius:16px;padding:40px;transition:box-shadow .3s;
+}
+.pricing-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.07)}
+.pricing-card.featured{background:var(--noir);border-color:var(--noir);color:var(--blanc)}
+.pricing-card-label{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gris);margin-bottom:24px;
+}
+.pricing-card.featured .pricing-card-label{color:rgba(255,255,255,.4)}
+.pricing-price{
+  font-family:'Syne',sans-serif;font-size:52px;font-weight:800;
+  letter-spacing:-2px;line-height:1;margin-bottom:8px;
+}
+.pricing-period{font-size:13px;color:var(--gris);margin-bottom:28px}
+.pricing-card.featured .pricing-period{color:rgba(255,255,255,.4)}
+.pricing-list{list-style:none;margin-bottom:32px}
+.pricing-list li{
+  font-size:14px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;color:var(--gris);
+}
+.pricing-card.featured .pricing-list li{border-color:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}
+.pricing-list li::before{content:'✓';font-weight:600;color:var(--vert);font-size:13px;flex-shrink:0}
+.pricing-card.featured .pricing-list li::before{color:#4ade80}
+.pricing-cta{
+  display:block;text-align:center;padding:14px;border-radius:100px;
+  font-size:14px;font-weight:500;text-decoration:none;transition:opacity .2s;
+}
+.pricing-cta.dark{background:var(--noir);color:var(--blanc)}
+.pricing-cta.light{background:var(--blanc);color:var(--noir)}
+.pricing-cta:hover{opacity:.8}
+
+/* ── CTA FINAL ── */
+.cta-section{
+  margin:0 32px 80px;
+  background:var(--noir);border-radius:24px;
+  padding:80px;text-align:center;position:relative;overflow:hidden;
+}
+.cta-section::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(22,163,74,.1) 0%,transparent 70%);
+}
+.cta-section h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(36px,5vw,60px);font-weight:800;
+  letter-spacing:-2px;color:var(--blanc);
+  margin-bottom:16px;line-height:1.05;position:relative;
+}
+.cta-section p{font-size:16px;color:rgba(255,255,255,.4);margin-bottom:40px;position:relative;line-height:1.7}
+.cta-btns{display:flex;gap:10px;justify-content:center;position:relative;flex-wrap:wrap}
+.cta-btn-white{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blanc);color:var(--noir);
+  padding:14px 32px;border-radius:100px;
+  font-size:14px;font-weight:500;text-decoration:none;transition:opacity .2s;
+}
+.cta-btn-white:hover{opacity:.9}
+.cta-btn-outline{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;color:rgba(255,255,255,.5);
+  padding:14px 32px;border-radius:100px;
+  border:1px solid rgba(255,255,255,.15);
+  font-size:14px;text-decoration:none;transition:all .2s;
+}
+.cta-btn-outline:hover{border-color:rgba(255,255,255,.4);color:var(--blanc)}
+
+/* ── FOOTER ── */
+footer{
+  padding:40px 32px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+}
+.footer-logo{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--noir)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:13px;color:var(--gris);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--noir)}
+.footer-copy{font-size:12px;color:var(--gris)}
+
+/* ── BARRE BAS ── */
+.project-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--blanc);border-top:1px solid var(--border);
+  padding:16px 32px;display:flex;align-items:center;gap:20px;
+}
+.project-bar-icon{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--fond);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.project-bar-text{flex:1;font-size:14px;color:var(--gris)}
+.project-bar-text strong{color:var(--noir);font-weight:500}
+.project-bar-btn{
+  background:var(--noir);color:var(--blanc);
+  padding:10px 24px;border-radius:100px;
+  font-size:13px;font-weight:500;text-decoration:none;
+  white-space:nowrap;transition:opacity .2s;
+}
+.project-bar-btn:hover{opacity:.8}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .nav-links,.nav-btn-ghost{display:none}
+  .hero{padding:100px 20px 160px}
+  .b1,.b2{display:none}
+  .b3{bottom:160px;left:10px}
+  .b4{bottom:160px;right:10px}
+  .hero h1{letter-spacing:-2px}
+  .demo-body{grid-template-columns:1fr}
+  .demo-left{border-right:none;border-bottom:1px solid var(--border)}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-item{border-right:none;border-bottom:1px solid var(--border)}
+  .how-section,.secteurs-section,.pricing-inner{padding:80px 20px}
+  .features-inner{padding:80px 20px}
+  .steps-grid,.features-grid,.secteurs-grid,.pricing-grid{grid-template-columns:1fr}
+  .cta-section{margin:0 16px 60px;padding:48px 24px}
+  .cta-btns{flex-direction:column}
+  footer{flex-direction:column;text-align:center;padding:32px 20px}
+  .project-bar{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-dot"><div class="nav-logo-inner"></div></div>
+    Closing<span style="color:var(--vert)">+</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#demo">Démo</a></li>
+    <li><a href="#how">Comment ça marche</a></li>
+    <li><a href="#features">Fonctionnalités</a></li>
+    <li><a href="#pricing">Tarifs</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#demo" class="nav-btn-ghost">Voir la démo</a>
+    <a href="onboarding.html" class="nav-btn-primary">Commencer →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+
+  <div class="badge-float b1">
+    <div class="badge-icon dark">⚠️</div>
+    <div>
+      <div class="badge-name">Objection détectée</div>
+      <div class="badge-status">Réponse générée</div>
+    </div>
+    <div class="badge-dot"></div>
+  </div>
+
+  <div class="badge-float b2">
+    <div class="badge-icon">🎯</div>
+    <div>
+      <div class="badge-name">Signal d'achat</div>
+      <div class="badge-status">Action suggérée</div>
+    </div>
+    <div class="badge-dot"></div>
+  </div>
+
+  <div class="badge-float b3">
+    <div class="badge-icon">🎙</div>
+    <div>
+      <div class="badge-name">Transcript live</div>
+      <div class="badge-status">En cours</div>
+    </div>
+    <div class="badge-dot"></div>
+  </div>
+
+  <div class="badge-float b4">
+    <div class="badge-icon dark">⚡</div>
+    <div>
+      <div class="badge-name">300ms</div>
+      <div class="badge-status">Délai réponse IA</div>
+    </div>
+    <div class="badge-dot"></div>
+  </div>
+
+  <div class="hero-pill">
+    <div class="pill-dot"></div>
+    IA en temps réel · Appels de vente
+  </div>
+
+  <h1>
+    Closez plus,<br>
+    <span class="dim">grâce à l'IA</span><br>
+    en direct.
+  </h1>
+
+  <p class="hero-sub">
+    Pendant votre appel, Closing+ écoute la conversation et vous souffle en temps réel les bons arguments, les réponses aux objections, les signaux d'achat. Le prospect ne voit rien.
+  </p>
+
+  <div class="hero-ctas">
+    <a href="onboarding.html" class="cta-primary">Essayer Closing+ →</a>
+    <a href="#demo" class="cta-secondary">Voir la démo live</a>
+  </div>
+
+  <div class="hero-counter">
+    <span class="counter-num">01 / 05</span>
+    <div class="counter-sep"></div>
+    <span class="counter-label">Défiler</span>
+  </div>
+
+</section>
+
+<!-- DEMO -->
+<section class="demo-section" id="demo">
+  <div class="demo-inner">
+    <div class="demo-label">Démo live — ce que vous voyez pendant un appel</div>
+    <div class="demo-wrapper reveal">
+      <div class="demo-header">
+        <div class="demo-live-dot"></div>
+        <span class="demo-title-bar">Closing+ — Appel en cours · Secteur Agence Web</span>
+        <span class="demo-status">● LIVE</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-left">
+          <div class="demo-col-label">🎙 Transcript en direct</div>
+          <div class="tr-line">
+            <span class="tr-tag p">Prospect</span>
+            <span class="tr-text">J'ai déjà un site, je vois pas vraiment l'intérêt d'en changer...</span>
+          </div>
+          <div class="tr-line">
+            <span class="tr-tag v">Vous</span>
+            <span class="tr-text">Je comprends. La question c'est surtout : est-ce qu'il vous ramène des clients aujourd'hui ?</span>
+          </div>
+          <div class="tr-line">
+            <span class="tr-tag p">Prospect</span>
+            <span class="tr-text">Honnêtement... pas vraiment non.</span>
+          </div>
+          <div style="display:flex;gap:5px;padding:8px 0;align-items:center">
+            <div style="width:5px;height:5px;border-radius:50%;background:var(--gris-clair);animation:pulse 1s infinite"></div>
+            <div style="width:5px;height:5px;border-radius:50%;background:var(--gris-clair);animation:pulse 1s .2s infinite"></div>
+            <div style="width:5px;height:5px;border-radius:50%;background:var(--gris-clair);animation:pulse 1s .4s infinite"></div>
+          </div>
+        </div>
+        <div class="demo-right">
+          <div class="demo-col-label">⚡ Suggestions IA</div>
+          <div class="sg-card red">
+            <div class="sg-tag r">⚠️ Objection détectée</div>
+            <div class="sg-detected">"J'ai déjà un site"</div>
+            <div class="sg-text">"Votre site actuel vous ramène combien de clients par mois ? Un site bien référencé peut tripler ça."</div>
+          </div>
+          <div class="sg-card green">
+            <div class="sg-tag g">🎯 Signal d'achat</div>
+            <div class="sg-text">Il admet que ça ne marche pas → proposez une démo personnalisée maintenant</div>
+          </div>
+          <div class="sg-card neutral">
+            <div class="sg-tag n">📋 Prochaine étape</div>
+            <div class="sg-text">Montrez-lui ce que ça donnerait pour son activité spécifiquement</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-grid reveal">
+    <div class="stat-item">
+      <div class="stat-num">+<em>38</em>%</div>
+      <div class="stat-label">de taux de closing<br>en moyenne</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><em>300</em>ms</div>
+      <div class="stat-label">délai de réponse<br>de l'IA</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><em>5</em>+</div>
+      <div class="stat-label">secteurs<br>configurables</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><em>0</em></div>
+      <div class="stat-label">formation requise<br>pour démarrer</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how-section" id="how">
+  <div class="reveal">
+    <div class="section-label">Comment ça marche</div>
+    <h2 class="section-title">Simple comme<br><span class="dim">un appel normal</span></h2>
+  </div>
+  <div class="steps-grid reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Lancez l'appel</div>
+      <div class="step-desc">Ouvrez Closing+ dans votre navigateur. Cliquez sur START. L'IA commence à écouter votre micro en temps réel. Aucune installation requise.</div>
+      <span class="step-badge">Deepgram STT</span>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">L'IA analyse</div>
+      <div class="step-desc">Chaque phrase est analysée en moins de 300ms. Objections, signaux d'achat, questions — tout est détecté et contextualisé selon votre secteur.</div>
+      <span class="step-badge">Claude AI</span>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Vous closez</div>
+      <div class="step-desc">Les suggestions s'affichent sur votre écran. Vous lisez, vous adaptez, vous répondez avec confiance. Le prospect ne voit et n'entend rien.</div>
+      <span class="step-badge">Temps réel</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-inner">
+    <div class="reveal">
+      <div class="section-label">Fonctionnalités</div>
+      <h2 class="section-title">Tout ce qu'il faut<br><span class="dim">pour ne plus rater</span></h2>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feature">
+        <div class="feature-icon">⚠️</div>
+        <div class="feature-title">Détection des objections</div>
+        <div class="feature-text">Closing+ reconnaît les objections classiques — "trop cher", "j'ai déjà", "je vais réfléchir" — et vous souffle la meilleure réponse instantanément.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title">Signaux d'achat</div>
+        <div class="feature-text">Quand le prospect montre de l'intérêt, l'IA vous alerte et vous indique le bon moment pour proposer la suite ou closer.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🏭</div>
+        <div class="feature-title">Secteurs configurables</div>
+        <div class="feature-text">Agence web, immobilier, SaaS, coaching… Chaque secteur a son propre profil d'arguments, d'objections et de signaux d'achat.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Résumé de fin d'appel</div>
+        <div class="feature-text">À la fin de chaque appel, résumé automatique des points clés, des objections soulevées et des prochaines actions à réaliser.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Invisible pour le prospect</div>
+        <div class="feature-text">L'interface tourne uniquement sur votre écran. Votre prospect ne voit et n'entend absolument rien de l'outil pendant l'appel.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Zéro installation</div>
+        <div class="feature-text">Ça tourne dans votre navigateur. Pas d'application à installer, pas de plugin, pas de configuration. Prêt en moins de 30 secondes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTEURS -->
+<section class="secteurs-section">
+  <div class="reveal">
+    <div class="section-label">Secteurs</div>
+    <h2 class="section-title">Adapté à<br><span class="dim">votre activité</span></h2>
+  </div>
+  <div class="secteurs-grid reveal">
+    <div class="secteur active">
+      <div class="secteur-icon">🌐</div>
+      <div class="secteur-title">Agence Web</div>
+      <div class="secteur-desc">Sites vitrine, e-commerce, réservation. Arguments et objections spécifiques aux artisans et commerçants locaux.</div>
+      <div class="secteur-tag">CLab · 300–350€</div>
+    </div>
+    <div class="secteur">
+      <div class="secteur-icon">🚗</div>
+      <div class="secteur-title">SaaS & Tech</div>
+      <div class="secteur-desc">Vente de logiciels, abonnements, outils B2B. Gérer les objections sur le prix, la complexité et le changement d'habitude.</div>
+      <div class="secteur-tag">Abonnement mensuel</div>
+    </div>
+    <div class="secteur">
+      <div class="secteur-icon">✚</div>
+      <div class="secteur-title">Votre secteur</div>
+      <div class="secteur-desc">Configurez votre propre profil : produits, prix, objections courantes, arguments clés. En 5 minutes, personnalisé à 100%.</div>
+      <div class="secteur-tag">Personnalisable</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="pricing-inner">
+    <div class="reveal">
+      <div class="section-label">Tarifs</div>
+      <h2 class="section-title">Un seul plan.<br><span class="dim">Tout inclus.</span></h2>
+    </div>
+    <div class="pricing-grid reveal">
+      <div class="pricing-card">
+        <div class="pricing-card-label">Starter</div>
+        <div class="pricing-price">29€</div>
+        <div class="pricing-period">par mois</div>
+        <ul class="pricing-list">
+          <li>50 appels / mois</li>
+          <li>Détection objections</li>
+          <li>Signaux d'achat</li>
+          <li>1 secteur</li>
+          <li>Résumé de fin d'appel</li>
+        </ul>
+        <a href="onboarding.html" class="pricing-cta dark">Commencer →</a>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-card-label">Pro — Le plus populaire</div>
+        <div class="pricing-price">49€</div>
+        <div class="pricing-period">par mois · sans engagement</div>
+        <ul class="pricing-list">
+          <li>Appels illimités</li>
+          <li>Détection objections</li>
+          <li>Signaux d'achat</li>
+          <li>5 secteurs configurés</li>
+          <li>Secteurs personnalisés</li>
+          <li>Résumé & analytics</li>
+          <li>Support prioritaire</li>
+        </ul>
+        <a href="onboarding.html" class="pricing-cta light">Commencer →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="contact">
+  <h2>Votre prochain appel<br>peut être le bon.</h2>
+  <p>Arrêtez de perdre des deals sur des objections auxquelles<br>vous auriez pu répondre avec les bons mots.</p>
+  <div class="cta-btns">
+    <a href="onboarding.html" class="cta-btn-white">Essayer Closing+ →</a>
+    <a href="#demo" class="cta-btn-outline">Voir la démo</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Closing<span style="color:var(--vert)">+</span></div>
+  <div class="footer-links">
+    <a href="#demo">Démo</a>
+    <a href="#features">Fonctionnalités</a>
+    <a href="#pricing">Tarifs</a>
+    <a href="mailto:contact@clab.fr">Contact</a>
+  </div>
+  <div class="footer-copy">© 2025 CLab — Tous droits réservés</div>
+</footer>
+
+<!-- BARRE BAS -->
+<div class="project-bar">
+  <div class="project-bar-icon">🎙</div>
+  <div class="project-bar-text"><strong>Testez Closing+ gratuitement.</strong> 14 jours d'essai, aucune carte bancaire requise.</div>
+  <a href="onboarding.html" class="project-bar-btn">Commencer →</a>
+</div>
+
+<script>
+// Reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e,i) => {
+    if(e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i*80);
+  });
+},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Secteurs
+document.querySelectorAll('.secteur').forEach(s => {
+  s.addEventListener('click', () => {
+    document.querySelectorAll('.secteur').forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>

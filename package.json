@@ -1,0 +1,22 @@
+{
+  "name": "closing-plus",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.57.0",
+    "@deepgram/sdk": "^4.5.0",
+    "@getbrevo/brevo": "^2.2.0",
+    "@stripe/stripe-js": "^9.9.0",
+    "@supabase/supabase-js": "^2.110.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "stripe": "^22.3.0",
+    "ws": "^8.18.3"
+  }
+}

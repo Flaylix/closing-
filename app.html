@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closing+ — App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blanc:#ffffff;--fond:#f5f5f3;--noir:#0a0a0a;--gris:#777;
+  --gris-clair:#e0e0de;--vert:#16a34a;--vert-light:#dcfce7;
+  --border:rgba(0,0,0,.08);--rouge:#dc2626;--rouge-light:#fff5f5;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--fond);color:var(--noir);font-family:'Inter',sans-serif;font-weight:300;display:flex;flex-direction:column}
+
+/* HEADER */
+.app-header{
+  height:56px;background:var(--blanc);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;text-decoration:none;color:var(--noir)}
+.logo-dot{width:24px;height:24px;border-radius:50%;background:var(--noir);display:flex;align-items:center;justify-content:center}
+.logo-inner{width:8px;height:8px;border-radius:50%;background:var(--blanc)}
+.secteur-badge{
+  font-size:12px;background:var(--fond);padding:4px 12px;border-radius:20px;
+  border:1px solid var(--border);cursor:pointer;
+}
+.header-spacer{flex:1}
+.timer{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.status-badge{
+  font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;
+  display:flex;align-items:center;gap:6px;
+}
+.status-badge.offline{background:var(--fond);color:var(--gris)}
+.status-badge.connecting{background:#fef9c3;color:#854d0e}
+.status-badge.listening{background:var(--vert-light);color:var(--vert)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-badge.listening .status-dot{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-stop{
+  padding:8px 16px;background:var(--rouge);color:var(--blanc);border:none;
+  border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .2s;
+}
+.btn-stop:hover{opacity:.85}
+.btn-stop:disabled{opacity:.4;cursor:not-allowed}
+
+/* MAIN LAYOUT */
+.app-main{flex:1;display:flex;overflow:hidden;min-height:0}
+
+/* TRANSCRIPT */
+.panel-transcript{
+  width:40%;background:var(--blanc);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;min-width:0;
+}
+.panel-header{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.panel-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.btn-copy{
+  font-size:12px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;
+  background:var(--blanc);cursor:pointer;color:var(--gris);transition:all .2s;
+}
+.btn-copy:hover{color:var(--noir);border-color:var(--noir)}
+.transcript-body{flex:1;overflow-y:auto;padding:16px 20px}
+.t-line{margin-bottom:12px;line-height:1.5;font-size:14px}
+.t-line.interim{color:var(--gris);font-style:italic}
+.t-line.final{color:var(--noir)}
+.t-tag{
+  font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;
+  padding:2px 6px;border-radius:4px;margin-right:6px;
+}
+.t-tag.prospect{background:var(--fond);color:var(--gris)}
+.t-tag.vous{background:var(--noir);color:var(--blanc)}
+.t-time{font-size:10px;color:var(--gris-clair);margin-left:8px}
+
+/* SUGGESTIONS */
+.panel-suggestions{flex:1;display:flex;flex-direction:column;padding:20px;overflow-y:auto;gap:16px;min-width:0}
+.sug-card{
+  border-radius:14px;padding:20px;border:1.5px solid;
+  box-shadow:0 4px 20px rgba(0,0,0,.04);
+  animation:slideIn .4s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.sug-card.objection{background:var(--rouge-light);border-color:var(--rouge)}
+.sug-card.signal{background:var(--vert-light);border-color:var(--vert);animation:slideIn .4s ease,pulseBorder 2s infinite}
+@keyframes pulseBorder{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.3)}50%{box-shadow:0 0 0 6px rgba(22,163,74,0)}}
+.sug-card.neutre{background:var(--blanc);border-color:var(--border)}
+.sug-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.sug-card.objection .sug-label{color:var(--rouge)}
+.sug-card.signal .sug-label{color:var(--vert)}
+.sug-card.neutre .sug-label{color:var(--gris)}
+.sug-detecte{font-style:italic;color:var(--gris);font-size:13px;margin-bottom:10px}
+.sug-text{font-size:15px;font-weight:500;line-height:1.5;color:var(--noir)}
+.sug-argument{font-size:12px;color:var(--gris);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+
+/* BOTTOM BAR */
+.bottom-bar{
+  height:72px;background:var(--blanc);border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:20px;flex-shrink:0;
+}
+.audio-viz{display:flex;align-items:center;gap:3px;height:32px;flex:1;max-width:200px}
+.audio-bar{width:4px;background:var(--vert);border-radius:2px;height:8px;transition:height .1s}
+.btn-mic{
+  width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
+  font-size:22px;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.btn-mic.start{background:var(--vert);color:var(--blanc);box-shadow:0 4px 16px rgba(22,163,74,.3)}
+.btn-mic.stop{background:var(--rouge);color:var(--blanc);box-shadow:0 4px 16px rgba(220,38,38,.3)}
+.btn-hist{
+  font-size:13px;padding:8px 16px;border:1px solid var(--border);border-radius:8px;
+  background:var(--blanc);cursor:pointer;white-space:nowrap;
+}
+.btn-hist:hover{background:var(--fond)}
+
+/* SIDEBAR HISTORIQUE */
+.sidebar-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:300;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.sidebar-overlay.open{opacity:1;pointer-events:auto}
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:360px;background:var(--blanc);
+  z-index:301;transform:translateX(100%);transition:transform .3s ease;
+  display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.08);
+}
+.sidebar.open{transform:translateX(0)}
+.sidebar-head{padding:20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.sidebar-head h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.sidebar-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gris)}
+.sidebar-body{flex:1;overflow-y:auto;padding:12px}
+.hist-item{
+  padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;
+  cursor:pointer;transition:background .2s;
+}
+.hist-item:hover{background:var(--fond)}
+.hist-date{font-size:13px;font-weight:500}
+.hist-meta{font-size:12px;color:var(--gris);margin-top:4px}
+.hist-score{
+  display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;
+  border-radius:10px;background:var(--vert-light);color:var(--vert);margin-left:8px;
+}
+
+/* MODAL FIN D'APPEL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--blanc);border-radius:16px;padding:32px;max-width:520px;width:100%;
+  max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.15);
+}
+.modal h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:20px}
+.score-circle{
+  width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin:0 auto 24px;
+  border:4px solid;
+}
+.modal-section{margin-bottom:16px}
+.modal-section h4{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--gris);margin-bottom:8px}
+.modal-section ul{list-style:none;font-size:14px;line-height:1.8}
+.modal-section li::before{content:'• ';color:var(--vert)}
+.modal-btns{display:flex;gap:10px;margin-top:24px}
+.modal-btns button{
+  flex:1;padding:12px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:none;
+}
+.btn-modal-primary{background:var(--noir);color:var(--blanc)}
+.btn-modal-secondary{background:var(--fond);color:var(--noir);border:1px solid var(--border)!important}
+.spinner{text-align:center;padding:40px;color:var(--gris)}
+
+@media(max-width:768px){
+  .app-main{flex-direction:column}
+  .panel-transcript{width:100%;height:45%;border-right:none;border-bottom:1px solid var(--border)}
+  .panel-suggestions{height:55%}
+  .sidebar{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <a href="index.html" class="logo">
+    <div class="logo-dot"><div class="logo-inner"></div></div>
+    Closing+
+  </a>
+  <span class="secteur-badge" id="secteurBadge">—</span>
+  <a href="dashboard.html" class="nav-link" style="font-size:13px;color:var(--gris);text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid var(--border)">Dashboard</a>
+  <div class="header-spacer"></div>
+  <span class="timer" id="timer">00:00:00</span>
+  <span class="status-badge offline" id="statusBadge">
+    <span class="status-dot"></span>
+    <span id="statusText">Déconnecté</span>
+  </span>
+  <button class="btn-stop" id="btnEndCall" disabled>Fin d'appel</button>
+</header>
+
+<!-- MAIN -->
+<div class="app-main">
+  <div class="panel-transcript">
+    <div class="panel-header">
+      <span class="panel-title">🎙 Transcript</span>
+      <button class="btn-copy" id="btnCopy">Copier</button>
+    </div>
+    <div class="transcript-body" id="transcriptBody">
+      <p style="color:var(--gris);font-size:14px">Appuyez sur START pour commencer l'enregistrement...</p>
+    </div>
+  </div>
+  <div class="panel-suggestions" id="suggestionsPanel">
+    <div class="sug-card neutre" id="defaultCard">
+      <div class="sug-label">💡 CONSEIL</div>
+      <div class="sug-text">Démarrez l'appel pour recevoir des suggestions IA en temps réel adaptées à votre profil.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="audio-viz" id="audioViz"></div>
+  <button class="btn-mic start" id="btnMic" title="Démarrer">▶</button>
+  <span class="secteur-badge" id="secteurBadge2">—</span>
+  <button class="btn-hist" id="btnHist">📊 Historique</button>
+</div>
+
+<!-- SIDEBAR HISTORIQUE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <h3>Historique des appels</h3>
+    <button class="sidebar-close" id="sidebarClose">×</button>
+  </div>
+  <div class="sidebar-body" id="sidebarBody"></div>
+</aside>
+
+<!-- MODAL FIN D'APPEL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent">
+    <div class="spinner" id="modalSpinner">⏳ Génération du résumé...</div>
+    <div id="modalResult" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const token = () => localStorage.getItem('cp_token');
+const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` });
+
+// ── État global ──
+let ws = null, mediaRecorder = null, audioStream = null, audioContext = null, analyser = null;
+let isRecording = false, sessionId = null, timerInterval = null, seconds = 0;
+let fullTranscript = '', profil = null, reconnectAttempts = 0;
+const MAX_RECONNECT = 10;
+
+// ── Auth check ──
+async function init() {
+  if (!token()) { window.location.href = 'onboarding.html'; return; }
+  try {
+    const res = await fetch(`${API}/api/auth/me`, { headers: authHeaders() });
+    if (!res.ok) { localStorage.removeItem('cp_token'); window.location.href = 'onboarding.html'; return; }
+    const data = await res.json();
+    if (!data.profil?.onboarding_complete) { window.location.href = 'onboarding.html'; return; }
+    profil = data.profil;
+    const secteur = profil.secteur || '—';
+    document.getElementById('secteurBadge').textContent = secteur;
+    document.getElementById('secteurBadge2').textContent = secteur;
+    loadHistory();
+  } catch { window.location.href = 'onboarding.html'; }
+}
+
+// ── Timer ──
+function startTimer() {
+  seconds = 0;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => { seconds++; updateTimerDisplay(); }, 1000);
+}
+function stopTimer() { clearInterval(timerInterval); }
+function updateTimerDisplay() {
+  const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+  const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+  const s = String(seconds % 60).padStart(2, '0');
+  document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+}
+
+// ── Status ──
+function setStatus(state) {
+  const badge = document.getElementById('statusBadge');
+  const text = document.getElementById('statusText');
+  badge.className = 'status-badge ' + state;
+  text.textContent = { offline: 'Déconnecté', connecting: 'Connexion...', listening: 'En écoute' }[state];
+}
+
+// ── Audio visualizer ──
+function initAudioViz() {
+  const viz = document.getElementById('audioViz');
+  viz.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'audio-bar';
+    viz.appendChild(bar);
+  }
+}
+function animateViz() {
+  if (!analyser || !isRecording) return;
+  const bars = document.querySelectorAll('.audio-bar');
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  bars.forEach((bar, i) => {
+    const val = data[i * 3] || 0;
+    bar.style.height = Math.max(4, val / 4) + 'px';
+  });
+  requestAnimationFrame(animateViz);
+}
+
+// ── WebSocket ──
+function connectWS() {
+  if (!token()) return;
+  setStatus('connecting');
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/transcribe?token=${token()}`);
+  ws.binaryType = 'arraybuffer';
+
+  ws.onopen = () => { reconnectAttempts = 0; setStatus('listening'); };
+  ws.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'transcript') updateTranscript(msg.transcript, msg.isFinal);
+      if (msg.type === 'suggestion') updateSuggestion(msg.suggestion);
+    } catch { /* binaire ignoré */ }
+  };
+  ws.onclose = () => {
+    if (isRecording && reconnectAttempts < MAX_RECONNECT) {
+      reconnectAttempts++;
+      setTimeout(connectWS, Math.min(1000 * reconnectAttempts, 5000));
+    } else if (!isRecording) {
+      setStatus('offline');
+    }
+  };
+  ws.onerror = () => ws.close();
+}
+
+// ── Transcript UI ──
+let interimEl = null;
+function updateTranscript(text, isFinal) {
+  const body = document.getElementById('transcriptBody');
+  if (body.querySelector('p[style]')) body.innerHTML = '';
+
+  const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  if (!isFinal) {
+    if (!interimEl) {
+      interimEl = document.createElement('div');
+      interimEl.className = 't-line interim';
+      body.appendChild(interimEl);
+    }
+    interimEl.innerHTML = `<span class="t-tag prospect">Live</span>${text}<span class="t-time">${time}</span>`;
+  } else {
+    if (interimEl) { interimEl.remove(); interimEl = null; }
+    fullTranscript += text + '\n';
+    const el = document.createElement('div');
+    el.className = 't-line final';
+    el.innerHTML = `<span class="t-tag prospect">Prospect</span>${text}<span class="t-time">${time}</span>`;
+    body.appendChild(el);
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+// ── Suggestions UI ──
+function updateSuggestion(sug) {
+  if (!sug || sug.type === 'neutre') return;
+  const panel = document.getElementById('suggestionsPanel');
+  const defaultCard = document.getElementById('defaultCard');
+  if (defaultCard) defaultCard.style.display = 'none';
+
+  const card = document.createElement('div');
+  const typeMap = {
+    objection: { cls: 'objection', label: '⚠️ OBJECTION' },
+    signal_achat: { cls: 'signal', label: '🎯 SIGNAL D\'ACHAT' },
+    question: { cls: 'neutre', label: '❓ QUESTION' },
+  };
+  const info = typeMap[sug.type] || { cls: 'neutre', label: '💡 CONSEIL' };
+
+  card.className = `sug-card ${info.cls}`;
+  card.innerHTML = `
+    <div class="sug-label">${info.label}</div>
+    ${sug.detecte ? `<div class="sug-detecte">"${sug.detecte}"</div>` : ''}
+    <div class="sug-text">► ${sug.suggestion || ''}</div>
+    ${sug.argument ? `<div class="sug-argument">${sug.argument}</div>` : ''}
+  `;
+  panel.insertBefore(card, panel.firstChild);
+
+  // Limiter à 8 cards max
+  while (panel.children.length > 8) panel.removeChild(panel.lastChild);
+}
+
+// ── START / STOP ──
+const btnMic = document.getElementById('btnMic');
+
+btnMic.onclick = async () => {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    await startRecording();
+  }
+};
+
+async function startRecording() {
+  try {
+    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioContext = new AudioContext();
+    const source = audioContext.createMediaStreamSource(audioStream);
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 64;
+    source.connect(analyser);
+    initAudioViz();
+    animateViz();
+
+    // Démarrer session backend
+    const res = await fetch(`${API}/api/sessions/start`, { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    sessionId = data.sessionId;
+
+    connectWS();
+
+    // Attendre que WS soit ouvert
+    await new Promise((resolve) => {
+      const check = setInterval(() => { if (ws?.readyState === 1) { clearInterval(check); resolve(); } }, 100);
+      setTimeout(() => { clearInterval(check); resolve(); }, 3000);
+    });
+
+    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus' : 'audio/webm';
+    mediaRecorder = new MediaRecorder(audioStream, { mimeType: mime });
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0 && ws?.readyState === 1) {
+        e.data.arrayBuffer().then(buf => ws.send(buf));
+      }
+    };
+    mediaRecorder.start(250);
+
+    isRecording = true;
+    btnMic.className = 'btn-mic stop';
+    btnMic.textContent = '⏹';
+    document.getElementById('btnEndCall').disabled = false;
+    startTimer();
+  } catch (err) {
+    alert('Microphone requis : ' + err.message);
+  }
+}
+
+function stopRecording() {
+  isRecording = false;
+  mediaRecorder?.stop();
+  audioStream?.getTracks().forEach(t => t.stop());
+  audioContext?.close();
+  ws?.close();
+  stopTimer();
+  btnMic.className = 'btn-mic start';
+  btnMic.textContent = '▶';
+  setStatus('offline');
+}
+
+// ── FIN D'APPEL ──
+document.getElementById('btnEndCall').onclick = async () => {
+  if (!sessionId) return;
+  stopRecording();
+  document.getElementById('btnEndCall').disabled = true;
+
+  const overlay = document.getElementById('modalOverlay');
+  const spinner = document.getElementById('modalSpinner');
+  const result = document.getElementById('modalResult');
+  overlay.classList.add('open');
+  spinner.style.display = 'block';
+  result.style.display = 'none';
+
+  try {
+    const res = await fetch(`${API}/api/sessions/end`, {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ sessionId, transcript: fullTranscript, duree: seconds }),
+    });
+    const data = await res.json();
+    spinner.style.display = 'none';
+    result.style.display = 'block';
+
+    const score = data.score || 50;
+    const scoreColor = score >= 70 ? 'var(--vert)' : score >= 40 ? '#ca8a04' : 'var(--rouge)';
+
+    result.innerHTML = `
+      <h2>Résumé de l'appel</h2>
+      <div class="score-circle" style="border-color:${scoreColor};color:${scoreColor}">${score}</div>
+      ${renderSection('Points clés', data.resume?.points_cles)}
+      ${renderSection('Objections', data.resume?.objections)}
+      ${renderSection('Signaux d\'achat', data.resume?.signaux)}
+      ${renderSection('Prochaines actions', data.resume?.prochaines_actions)}
+      <div class="modal-btns">
+        <button class="btn-modal-secondary" id="btnCopyResume">Copier le résumé</button>
+        <button class="btn-modal-primary" id="btnNewCall">Nouvel appel</button>
+      </div>
+    `;
+
+    document.getElementById('btnCopyResume').onclick = () => {
+      navigator.clipboard.writeText(JSON.stringify(data.resume, null, 2));
+    };
+    document.getElementById('btnNewCall').onclick = resetCall;
+    loadHistory();
+  } catch {
+    spinner.textContent = 'Erreur lors de la génération du résumé';
+  }
+};
+
+function renderSection(title, items) {
+  if (!items?.length) return '';
+  return `<div class="modal-section"><h4>${title}</h4><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+}
+
+function resetCall() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('transcriptBody').innerHTML = '<p style="color:var(--gris);font-size:14px">Appuyez sur START pour commencer...</p>';
+  document.getElementById('suggestionsPanel').innerHTML = `
+    <div class="sug-card neutre" id="defaultCard">
+      <div class="sug-label">💡 CONSEIL</div>
+      <div class="sug-text">Prêt pour un nouvel appel.</div>
+    </div>`;
+  fullTranscript = '';
+  sessionId = null;
+  seconds = 0;
+  updateTimerDisplay();
+  document.getElementById('btnEndCall').disabled = true;
+}
+
+// ── Copier transcript ──
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(fullTranscript || 'Aucun transcript');
+};
+
+// ── Historique ──
+async function loadHistory() {
+  try {
+    const res = await fetch(`${API}/api/sessions`, { headers: authHeaders() });
+    const { sessions } = await res.json();
+    const body = document.getElementById('sidebarBody');
+    if (!sessions?.length) {
+      body.innerHTML = '<p style="color:var(--gris);font-size:14px;padding:12px">Aucun appel enregistré.</p>';
+      return;
+    }
+    body.innerHTML = sessions.slice(0, 10).map(s => {
+      const date = new Date(s.started_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const dur = s.duree_secondes ? `${Math.floor(s.duree_secondes / 60)}min ${s.duree_secondes % 60}s` : '—';
+      return `<div class="hist-item" data-id="${s.id}">
+        <div class="hist-date">${date}<span class="hist-score">${s.score_appel ?? '—'}/100</span></div>
+        <div class="hist-meta">Durée: ${dur} · ${s.nb_objections || 0} objections · ${s.nb_signaux_achat || 0} signaux</div>
+      </div>`;
+    }).join('');
+
+    body.querySelectorAll('.hist-item').forEach(item => {
+      item.onclick = () => showSessionDetail(sessions.find(s => s.id === item.dataset.id));
+    });
+  } catch { /* silencieux */ }
+}
+
+function showSessionDetail(session) {
+  if (!session?.resume) return;
+  let resume;
+  try { resume = JSON.parse(session.resume); } catch { return; }
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+
+  const overlay = document.getElementById('modalOverlay');
+  const result = document.getElementById('modalResult');
+  document.getElementById('modalSpinner').style.display = 'none';
+  result.style.display = 'block';
+  overlay.classList.add('open');
+
+  const score = session.score_appel || 50;
+  result.innerHTML = `
+    <h2>Appel du ${new Date(session.started_at).toLocaleDateString('fr-FR')}</h2>
+    <div class="score-circle" style="border-color:var(--vert);color:var(--vert)">${score}</div>
+    ${renderSection('Points clés', resume.points_cles)}
+    ${renderSection('Objections', resume.objections)}
+    ${renderSection('Signaux', resume.signaux)}
+    ${renderSection('Actions', resume.prochaines_actions)}
+    <div class="modal-btns">
+      <button class="btn-modal-primary" onclick="document.getElementById('modalOverlay').classList.remove('open')">Fermer</button>
+    </div>`;
+}
+
+document.getElementById('btnHist').onclick = () => {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+  loadHistory();
+};
+document.getElementById('sidebarClose').onclick = () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+};
+document.getElementById('sidebarOverlay').onclick = () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+};
+
+init();
+</script>
+</body>
+</html>

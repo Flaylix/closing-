@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closing+ — Configuration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blanc:#ffffff;--fond:#f5f5f3;--noir:#0a0a0a;--gris:#777;
+  --gris-clair:#e0e0de;--vert:#16a34a;--vert-light:#dcfce7;
+  --border:rgba(0,0,0,.08);--rouge:#dc2626;
+}
+body{background:var(--blanc);color:var(--noir);font-family:'Inter',sans-serif;font-weight:300;min-height:100vh}
+
+/* Header */
+.header{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--noir);text-decoration:none}
+.logo-dot{width:28px;height:28px;border-radius:50%;background:var(--noir);display:flex;align-items:center;justify-content:center}
+.logo-inner{width:10px;height:10px;border-radius:50%;background:var(--blanc)}
+
+/* Container */
+.container{max-width:560px;margin:0 auto;padding:48px 24px 80px}
+h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;line-height:1.2}
+.subtitle{color:var(--gris);font-size:15px;margin-bottom:32px;line-height:1.6}
+
+/* Progress bar */
+.progress-wrap{margin-bottom:40px}
+.progress-label{font-size:12px;color:var(--gris);margin-bottom:8px;display:flex;justify-content:space-between}
+.progress-bar{height:4px;background:var(--gris-clair);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--vert);border-radius:4px;transition:width .4s ease}
+
+/* Steps */
+.step{display:none;animation:slideIn .35s ease}
+.step.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* Form */
+.field{margin-bottom:20px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:8px;color:var(--noir)}
+.field input,.field textarea,.field select{
+  width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:12px;
+  font-family:'Inter',sans-serif;font-size:15px;background:var(--blanc);
+  transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  outline:none;border-color:var(--noir);box-shadow:0 0 0 3px rgba(0,0,0,.06);
+}
+.field textarea{min-height:100px;resize:vertical}
+
+/* Cards sélectionnables */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.card-select{
+  padding:16px;border:2px solid var(--border);border-radius:12px;cursor:pointer;
+  transition:all .2s;text-align:left;font-size:14px;background:var(--blanc);
+}
+.card-select:hover{border-color:var(--gris-clair);background:var(--fond)}
+.card-select.selected{border-color:var(--vert);background:var(--vert-light)}
+.card-select .emoji{font-size:20px;margin-bottom:6px;display:block}
+
+/* Objections multi-select */
+.objections-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.obj-card{
+  padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;
+  cursor:pointer;font-size:13px;transition:all .2s;
+}
+.obj-card.selected{border-color:var(--vert);background:var(--vert-light);color:var(--noir)}
+
+/* Buttons */
+.btn-primary{
+  width:100%;padding:16px;background:var(--noir);color:var(--blanc);border:none;
+  border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:opacity .2s;margin-top:8px;
+}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-link{background:none;border:none;color:var(--gris);font-size:14px;cursor:pointer;
+  text-decoration:underline;margin-top:16px;display:block;width:100%;text-align:center}
+.btn-link:hover{color:var(--noir)}
+
+.trial-badge{
+  display:inline-flex;align-items:center;gap:6px;background:var(--vert-light);
+  color:var(--vert);font-size:12px;font-weight:500;padding:6px 12px;border-radius:20px;margin-bottom:24px;
+}
+.error-msg{background:#fff5f5;color:var(--rouge);padding:12px 16px;border-radius:10px;
+  font-size:14px;margin-bottom:16px;display:none}
+.error-msg.show{display:block}
+
+@media(max-width:520px){
+  .cards-grid,.objections-grid{grid-template-columns:1fr}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">
+    <div class="logo-dot"><div class="logo-inner"></div></div>
+    Closing+
+  </a>
+</header>
+
+<div class="container">
+  <div class="error-msg" id="errorMsg"></div>
+
+  <!-- ═══ PARTIE 1 : TUNNEL DE VENTE ═══ -->
+  <div id="authSection">
+
+    <!-- Step 1 : Inscription -->
+    <div class="step active" id="authStep1">
+      <div class="trial-badge">✓ 14 jours d'essai · Aucune CB requise</div>
+      <h1>Créez votre compte</h1>
+      <p class="subtitle">Commencez à recevoir des suggestions IA en temps réel pendant vos appels.</p>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="vous@entreprise.fr" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <input type="password" id="regPassword" placeholder="8 caractères minimum" autocomplete="new-password">
+      </div>
+      <button class="btn-primary" id="btnRegister">Créer mon compte gratuit →</button>
+      <button class="btn-link" id="goLogin">J'ai déjà un compte → connexion</button>
+    </div>
+
+    <!-- Step 1b : Connexion -->
+    <div class="step" id="authStepLogin">
+      <h1>Connexion</h1>
+      <p class="subtitle">Accédez à votre assistant Closing+.</p>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="vous@entreprise.fr" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="Votre mot de passe" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" id="btnLogin">Se connecter →</button>
+      <button class="btn-link" id="goRegister">Créer un compte</button>
+    </div>
+
+    <!-- Step 2 : Infos de base -->
+    <div class="step" id="authStep2">
+      <h1>Quelques infos</h1>
+      <p class="subtitle">Pour personnaliser votre expérience Closing+.</p>
+      <div class="field">
+        <label>Prénom</label>
+        <input type="text" id="regPrenom" placeholder="Jean">
+      </div>
+      <div class="field">
+        <label>Nom de l'entreprise <span style="color:var(--gris)">(optionnel)</span></label>
+        <input type="text" id="regEntreprise" placeholder="Mon Agence">
+      </div>
+      <div class="field">
+        <label>Téléphone <span style="color:var(--gris)">(optionnel)</span></label>
+        <input type="tel" id="regTel" placeholder="06 12 34 56 78">
+      </div>
+      <button class="btn-primary" id="btnContinueProfile">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- ═══ PARTIE 2 : ONBOARDING BUSINESS ═══ -->
+  <div id="onboardingSection" style="display:none">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Configuration IA</span><span id="progressText">Étape 1/4</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:25%"></div></div>
+    </div>
+
+    <!-- Étape 1 : Activité -->
+    <div class="step active" id="obStep1">
+      <h1>Qu'est-ce que vous vendez ?</h1>
+      <p class="subtitle">Sélectionnez votre secteur pour calibrer l'IA.</p>
+      <div class="cards-grid" id="secteurCards">
+        <div class="card-select" data-value="Agence Web"><span class="emoji">🌐</span>Agence Web / Sites</div>
+        <div class="card-select" data-value="Immobilier"><span class="emoji">🏠</span>Immobilier</div>
+        <div class="card-select" data-value="SaaS"><span class="emoji">📱</span>SaaS / Logiciel</div>
+        <div class="card-select" data-value="Coaching"><span class="emoji">🎓</span>Coaching / Formation</div>
+        <div class="card-select" data-value="Santé"><span class="emoji">🏥</span>Santé / Bien-être</div>
+        <div class="card-select" data-value="Artisanat"><span class="emoji">🔨</span>Artisanat / Services</div>
+        <div class="card-select" data-value="Automobile"><span class="emoji">🚗</span>Automobile</div>
+        <div class="card-select" data-value="Autre"><span class="emoji">✨</span>Autre</div>
+      </div>
+      <div class="field">
+        <label>Décrivez votre activité en une phrase</label>
+        <input type="text" id="activite" placeholder="Ex: Je crée des sites web pour les PME locales">
+      </div>
+      <button class="btn-primary" id="obNext1">Continuer →</button>
+    </div>
+
+    <!-- Étape 2 : Offre -->
+    <div class="step" id="obStep2">
+      <h1>Ce que vous proposez</h1>
+      <p class="subtitle">L'IA utilisera ces infos pour personnaliser ses suggestions.</p>
+      <div class="field">
+        <label>Nom de votre produit/service principal</label>
+        <input type="text" id="produit" placeholder="Ex: Site vitrine premium">
+      </div>
+      <div class="field">
+        <label>Prix (ou fourchette de prix)</label>
+        <input type="text" id="prix" placeholder="Ex: 2 500€ - 5 000€">
+      </div>
+      <div class="field">
+        <label>Décrivez votre offre en 2-3 phrases</label>
+        <textarea id="offreDesc" placeholder="Ce que vous proposez, ce qui vous différencie..."></textarea>
+      </div>
+      <div class="field">
+        <label>Votre client idéal</label>
+        <input type="text" id="cible" placeholder="Ex: Dirigeants de PME, 10-50 salariés">
+      </div>
+      <button class="btn-primary" id="obNext2">Continuer →</button>
+    </div>
+
+    <!-- Étape 3 : Objections -->
+    <div class="step" id="obStep3">
+      <h1>Les objections que vous entendez souvent</h1>
+      <p class="subtitle">Cochez celles qui reviennent le plus.</p>
+      <div class="objections-grid" id="objectionsGrid">
+        <div class="obj-card" data-value="C'est trop cher">C'est trop cher</div>
+        <div class="obj-card" data-value="J'ai pas le budget">J'ai pas le budget maintenant</div>
+        <div class="obj-card" data-value="Je vais réfléchir">Je vais réfléchir</div>
+        <div class="obj-card" data-value="J'ai déjà quelqu'un">J'ai déjà quelqu'un</div>
+        <div class="obj-card" data-value="J'ai pas le temps">J'ai pas le temps</div>
+        <div class="obj-card" data-value="Mon associé">Je vais en parler à mon associé</div>
+        <div class="obj-card" data-value="Pas la priorité">C'est pas la priorité</div>
+        <div class="obj-card" data-value="En interne">Je fais ça en interne</div>
+      </div>
+      <div class="field">
+        <label>Autre objection</label>
+        <input type="text" id="autreObjection" placeholder="Ajoutez une objection personnalisée">
+      </div>
+      <button class="btn-primary" id="obNext3">Continuer →</button>
+    </div>
+
+    <!-- Étape 4 : Arguments -->
+    <div class="step" id="obStep4">
+      <h1>Vos meilleurs arguments</h1>
+      <p class="subtitle">Ce qui convainc vos clients.</p>
+      <div class="field">
+        <label>Argument #1</label>
+        <textarea id="arg1" placeholder="Ex: ROI visible en 3 mois"></textarea>
+      </div>
+      <div class="field">
+        <label>Argument #2</label>
+        <textarea id="arg2" placeholder="Ex: Support réactif 7j/7"></textarea>
+      </div>
+      <div class="field">
+        <label>Argument #3</label>
+        <textarea id="arg3" placeholder="Ex: +200 clients satisfaits"></textarea>
+      </div>
+      <div class="field">
+        <label>Style de vente</label>
+        <select id="styleVente">
+          <option value="Consultatif">Consultatif — j'écoute et je conseille</option>
+          <option value="Direct">Direct — je vais droit au but</option>
+          <option value="Storytelling">Storytelling — j'utilise des exemples</option>
+          <option value="Démonstration">Démonstration — je montre avant de vendre</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="btnFinish">Configurer mon IA →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const token = () => localStorage.getItem('cp_token');
+
+// ── Utilitaires ──
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function authHeaders() {
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` };
+}
+
+function showStep(container, stepId) {
+  document.querySelectorAll(`#${container} .step`).forEach(s => s.classList.remove('active'));
+  document.getElementById(stepId).classList.add('active');
+}
+
+function updateProgress(step) {
+  const pct = (step / 4) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `Étape ${step}/4`;
+}
+
+// ── Cards cliquables ──
+let selectedSecteur = '';
+document.querySelectorAll('#secteurCards .card-select').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#secteurCards .card-select').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedSecteur = card.dataset.value;
+  });
+});
+
+const selectedObjections = new Set();
+document.querySelectorAll('#objectionsGrid .obj-card').forEach(card => {
+  card.addEventListener('click', () => {
+    card.classList.toggle('selected');
+    const val = card.dataset.value;
+    selectedObjections.has(val) ? selectedObjections.delete(val) : selectedObjections.add(val);
+  });
+});
+
+// ── Navigation auth ──
+document.getElementById('goLogin').onclick = () => showStep('authSection', 'authStepLogin');
+document.getElementById('goRegister').onclick = () => showStep('authSection', 'authStep1');
+
+// ── Inscription ──
+document.getElementById('btnRegister').onclick = async () => {
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  if (!email || password.length < 8) return showError('Email valide et mot de passe (8+ caractères) requis');
+
+  try {
+    const res = await fetch(`${API}/api/auth/register`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) return showError(data.error || 'Erreur inscription');
+    localStorage.setItem('cp_token', data.token);
+    showStep('authSection', 'authStep2');
+  } catch { showError('Impossible de contacter le serveur'); }
+};
+
+// ── Connexion ──
+document.getElementById('btnLogin').onclick = async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!email || !password) return showError('Email et mot de passe requis');
+
+  try {
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) return showError(data.error || 'Erreur connexion');
+    localStorage.setItem('cp_token', data.token);
+    await checkAndRoute();
+  } catch { showError('Impossible de contacter le serveur'); }
+};
+
+// ── Profil de base ──
+document.getElementById('btnContinueProfile').onclick = async () => {
+  const nom = document.getElementById('regPrenom').value.trim();
+  if (nom) {
+    try {
+      await fetch(`${API}/api/auth/profile`, {
+        method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ nom }),
+      });
+    } catch { /* non bloquant */ }
+  }
+  showOnboarding();
+};
+
+// ── Onboarding steps ──
+let obCurrent = 1;
+
+document.getElementById('obNext1').onclick = () => {
+  if (!selectedSecteur) return showError('Sélectionnez un secteur');
+  if (!document.getElementById('activite').value.trim()) return showError('Décrivez votre activité');
+  obCurrent = 2; updateProgress(2);
+  showStep('onboardingSection', 'obStep2');
+};
+
+document.getElementById('obNext2').onclick = () => {
+  if (!document.getElementById('produit').value.trim()) return showError('Nom du produit requis');
+  obCurrent = 3; updateProgress(3);
+  showStep('onboardingSection', 'obStep3');
+};
+
+document.getElementById('obNext3').onclick = () => {
+  obCurrent = 4; updateProgress(4);
+  showStep('onboardingSection', 'obStep4');
+};
+
+// ── Finaliser onboarding ──
+document.getElementById('btnFinish').onclick = async () => {
+  const autreObj = document.getElementById('autreObjection').value.trim();
+  const objections = [...selectedObjections];
+  if (autreObj) objections.push(autreObj);
+
+  const args = [document.getElementById('arg1').value, document.getElementById('arg2').value, document.getElementById('arg3').value].filter(Boolean);
+  if (args.length === 0) return showError('Ajoutez au moins un argument');
+
+  const payload = {
+    secteur: selectedSecteur,
+    activite: document.getElementById('activite').value.trim(),
+    produit_principal: document.getElementById('produit').value.trim(),
+    prix_produit: document.getElementById('prix').value.trim(),
+    cible_client: document.getElementById('cible').value.trim(),
+    objections_courantes: objections,
+    arguments_cles: args,
+    style_vente: document.getElementById('styleVente').value,
+  };
+
+  try {
+    const res = await fetch(`${API}/api/onboarding`, {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) return showError(data.error || 'Erreur sauvegarde');
+    window.location.href = 'dashboard.html';
+  } catch { showError('Impossible de contacter le serveur'); }
+};
+
+function showOnboarding() {
+  document.getElementById('authSection').style.display = 'none';
+  document.getElementById('onboardingSection').style.display = 'block';
+  updateProgress(1);
+}
+
+async function checkAndRoute() {
+  if (!token()) return;
+  try {
+    const res = await fetch(`${API}/api/auth/me`, { headers: authHeaders() });
+    if (!res.ok) { localStorage.removeItem('cp_token'); return; }
+    const { profil } = await res.json();
+    if (profil?.onboarding_complete) {
+      window.location.href = 'dashboard.html';
+    } else {
+      document.getElementById('authSection').style.display = 'none';
+      showOnboarding();
+      if (profil?.secteur) {
+        selectedSecteur = profil.secteur;
+        document.querySelectorAll('#secteurCards .card-select').forEach(c => {
+          if (c.dataset.value === profil.secteur) c.classList.add('selected');
+        });
+      }
+    }
+  } catch { /* reste sur la page auth */ }
+}
+
+// ── Init : si déjà connecté, rediriger ──
+checkAndRoute();
+</script>
+</body>
+</html>
